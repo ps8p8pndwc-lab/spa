@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Private Spa Buchung</title>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: rgba(255, 255, 255, 0.76);
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --line: rgba(0, 0, 0, 0.08);
+      --accent: #b58f73;
+      --accent-dark: #8f6f58;
+      --success: #2f7d59;
+      --shadow: 0 30px 80px rgba(50, 38, 24, 0.14);
+      --radius: 32px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 221, 190, 0.75), transparent 34%),
+        radial-gradient(circle at top right, rgba(214, 230, 218, 0.9), transparent 36%),
+        linear-gradient(135deg, #fbfaf7 0%, #eee9e1 100%);
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+
+    .shell {
+      width: min(1040px, 100%);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .hero,
+    .booking-card {
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      background: var(--card);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 650px;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      right: -120px;
+      bottom: -100px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(181, 143, 115, 0.22), transparent 68%);
+      pointer-events: none;
+    }
+
+    .pill {
+      width: fit-content;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.54);
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    h1 {
+      margin: 26px 0 16px;
+      font-size: clamp(44px, 7vw, 76px);
+      line-height: 0.93;
+      letter-spacing: -0.065em;
+      max-width: 620px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.45;
+      letter-spacing: -0.025em;
+      max-width: 520px;
+    }
+
+    .spa-menu {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 44px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .treatment-mini {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.48);
+    }
+
+    .treatment-mini strong {
+      display: block;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      margin-bottom: 5px;
+    }
+
+    .treatment-mini span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .booking-card {
+      padding: 26px;
+    }
+
+    .inner {
+      min-height: 598px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(0, 0, 0, 0.055);
+      padding: 28px;
+    }
+
+    .booking-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 28px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: -0.045em;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #fff, #efe6dc);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 14px 28px rgba(115, 83, 56, 0.12);
+      font-size: 24px;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      color: #3a3a3c;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    input,
+    select {
+      width: 100%;
+      appearance: none;
+      border: 1px solid rgba(0, 0, 0, 0.09);
+      outline: none;
+      border-radius: 18px;
+      padding: 16px 16px;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text);
+      font: inherit;
+      font-size: 16px;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.8);
+      transition: border 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(181, 143, 115, 0.7);
+      box-shadow: 0 0 0 5px rgba(181, 143, 115, 0.12);
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap::after {
+      content: "⌄";
+      position: absolute;
+      right: 17px;
+      top: 50%;
+      transform: translateY(-55%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 22px;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .slot {
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255,255,255,0.72);
+      border-radius: 16px;
+      padding: 13px 8px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      transition: transform 160ms ease, background 160ms ease, border 160ms ease;
+    }
+
+    .slot:hover {
+      transform: translateY(-1px);
+    }
+
+    .slot.selected {
+      background: #1d1d1f;
+      color: white;
+      border-color: #1d1d1f;
+    }
+
+    .primary {
+      width: 100%;
+      border: 0;
+      margin-top: 24px;
+      padding: 17px 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: white;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 18px 34px rgba(126, 91, 66, 0.23);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 24px 42px rgba(126, 91, 66, 0.27);
+    }
+
+    .confirmation {
+      display: none;
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 22px;
+      border: 1px solid rgba(47, 125, 89, 0.17);
+      background: rgba(237, 248, 241, 0.9);
+      color: #214f3b;
+      line-height: 1.5;
+      animation: rise 380ms ease both;
+    }
+
+    .confirmation strong {
+      display: block;
+      color: var(--success);
+      margin-bottom: 6px;
+    }
+
+    .note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 860px) {
+      body {
+        padding: 18px;
+        display: block;
+      }
+
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 32px;
+      }
+
+      .spa-menu {
+        margin-top: 32px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .spa-menu,
+      .slots {
+        grid-template-columns: 1fr;
+      }
+
+      .booking-card,
+      .inner {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 46px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="pill">Nur heute · Private Spa Session</div>
+        <h1>Eine kleine Pause. Nur für dich.</h1>
+        <p>
+          Zwischen Korrekturstapel, Kaffee und Konzentration wartet hier ein ruhiger Moment:
+          30 Minuten Nacken, Rücken oder Füße — liebevoll gebucht bei deinem persönlichen Spa-Team.
+        </p>
+      </div>
+
+      <div class="spa-menu" aria-label="Anwendungen">
+        <div class="treatment-mini">
+          <strong>🌿 Nacken Reset</strong>
+          <span>Für Schreibtisch-Schultern</span>
+        </div>
+        <div class="treatment-mini">
+          <strong>💆 Rücken Ruhe</strong>
+          <span>Sanft, warm, entspannt</span>
+        </div>
+        <div class="treatment-mini">
+          <strong>🦶 Fuß-Auszeit</strong>
+          <span>Für tapfere Korrekturfüße</span>
+        </div>
+        <div class="treatment-mini">
+          <strong>✨ Überraschung</strong>
+          <span>Chef empfiehlt</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="booking-card">
+      <div class="inner">
+        <div class="booking-header">
+          <div>
+            <h2>Termin buchen</h2>
+            <div class="subtitle">Wähle Anwendung und Wunschzeit. Bestätigung kommt sofort hier auf dem Bildschirm.</div>
+          </div>
+          <div class="badge">💆‍♀️</div>
+        </div>
+
+        <label for="name">Name</label>
+        <input id="name" type="text" placeholder="z. B. Lieblingsmensch" autocomplete="name" />
+
+        <label for="treatment">Anwendung</label>
+        <div class="select-wrap">
+          <select id="treatment">
+            <option value="Nacken Reset">🌿 Nacken Reset — 30 Min.</option>
+            <option value="Rücken Ruhe">💆 Rücken Ruhe — 30 Min.</option>
+            <option value="Fuß-Auszeit">🦶 Fuß-Auszeit — 30 Min.</option>
+            <option value="Überraschungsbehandlung">✨ Überraschungsbehandlung — 30 Min.</option>
+          </select>
+        </div>
+
+        <label>Heute verfügbare Zeiten</label>
+        <div class="slots" id="slots"></div>
+
+        <button class="primary" onclick="sendEmail()">Auszeit reservieren</button>
+
+        <div class="confirmation" id="confirmation"></div>
+
+        <div class="note">
+          Stornierungen sind nur mit mindestens 0 Minuten Vorlauf und einem Kuss möglich.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const slotsContainer = document.getElementById("slots");
+    const confirmation = document.getElementById("confirmation");
+    let selectedSlot = null;
+
+    function pad(number) {
+      return String(number).padStart(2, "0");
+    }
+
+    function buildTodaySlots() {
+      const now = new Date();
+      const start = new Date(now);
+
+      // Nächsten halben Stunden-Slot berechnen
+      const minutes = now.getMinutes();
+      if (minutes === 0 || minutes === 30) {
+        start.setMinutes(minutes + 30, 0, 0);
+      } else if (minutes < 30) {
+        start.setMinutes(30, 0, 0);
+      } else {
+        start.setHours(start.getHours() + 1, 0, 0, 0);
+      }
+
+      // Bis 22:00 Uhr Slots anbieten
+      const endHour = 22;
+      const slots = [];
+      const cursor = new Date(start);
+
+      while (cursor.getHours() < endHour || (cursor.getHours() === endHour && cursor.getMinutes() === 0)) {
+        slots.push(`${pad(cursor.getHours())}:${pad(cursor.getMinutes())}`);
+        cursor.setMinutes(cursor.getMinutes() + 30);
+      }
+
+      return slots.length ? slots : ["Morgen 09:00", "Morgen 09:30", "Morgen 10:00"];
+    }
+
+    function renderSlots() {
+      const slots = buildTodaySlots();
+      slotsContainer.innerHTML = "";
+
+      slots.forEach((slot, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "slot";
+        button.textContent = slot;
+
+        if (index === 0) {
+          button.classList.add("selected");
+          selectedSlot = slot;
+        }
+
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".slot").forEach(item => item.classList.remove("selected"));
+          button.classList.add("selected");
+          selectedSlot = slot;
+          confirmation.style.display = "none";
+        });
+
+        slotsContainer.appendChild(button);
+      });
+    }
+
+    function sendEmail() {
+      const name = document.getElementById("name").value.trim() || "Lieblingsmensch";
+      const treatment = document.getElementById("treatment").value;
+
+      const subject = encodeURIComponent("Neue Spa Buchung 💆‍♀️");
+      const body = encodeURIComponent(
+        `Neue Buchung:\n\nName: ${name}\nAnwendung: ${treatment}\nZeit: ${selectedSlot}`
+      );
+
+      window.location.href = `mailto:hendrik.buettner@gmail.com?subject=${subject}&body=${body}`;
+
+      confirmation.innerHTML = `
+        <strong>Termin vorbereitet ✨</strong>
+        Bitte bestätige die E-Mail, um die Buchung abzuschließen 💌
+      `;
+      confirmation.style.display = "block";
+    }
+
+    renderSlots();
+  </script>
+</body>
+</html>
